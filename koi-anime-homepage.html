@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KOI — Watch Anime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c0e;
+    --surface:#17171b;
+    --surface-2:#1f1f24;
+    --line:rgba(255,255,255,0.08);
+    --text:#f4f4f6;
+    --muted:#9797a1;
+    --muted-2:#6c6c76;
+    --accent:#ff4f8b;
+    --accent-2:#4fd1ff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .display{font-family:'Space Grotesk',sans-serif;}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* ---------------- TOP BAR ---------------- */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    display:flex;align-items:center;gap:20px;
+    padding:16px 28px;
+    background:rgba(12,12,14,0.6);
+    backdrop-filter:blur(18px) saturate(160%);
+    -webkit-backdrop-filter:blur(18px) saturate(160%);
+    border-bottom:1px solid var(--line);
+  }
+  .icon-square{
+    width:40px;height:40px;border-radius:14px;
+    background:rgba(255,255,255,0.05);border:1px solid var(--line);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--muted);flex-shrink:0;
+    transition:.18s ease;
+  }
+  .icon-square:hover{background:rgba(255,255,255,0.1);color:var(--text);transform:translateY(-1px);}
+  .icon-square svg{width:17px;height:17px;}
+
+  .brand{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:700;letter-spacing:-0.01em;}
+  .brand .dot{color:var(--accent);}
+
+  .search-wrap{
+    flex:1;max-width:640px;margin:0 auto;
+    display:flex;align-items:center;gap:10px;
+    background:rgba(255,255,255,0.05);border:1px solid var(--line);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-radius:22px;padding:0 18px;height:44px;
+    transition:.18s ease;
+  }
+  .search-wrap:focus-within{background:rgba(255,255,255,0.09);border-color:rgba(255,255,255,0.18);}
+  .search-wrap input{
+    flex:1;background:none;border:none;outline:none;color:var(--text);font-size:14px;
+  }
+  .search-wrap input::placeholder{color:var(--muted-2);}
+  .kbd{
+    font-size:11px;color:var(--muted-2);border:1px solid var(--line);
+    padding:3px 8px;border-radius:8px;font-family:'Space Grotesk',sans-serif;
+    background:rgba(255,255,255,0.04);
+  }
+  .top-right{display:flex;align-items:center;gap:12px;margin-left:auto;}
+  .avatar{
+    width:40px;height:40px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#0c0c0e;
+    border:2px solid rgba(255,255,255,0.12);
+  }
+
+  /* ---------------- HERO ---------------- */
+  .hero{
+    position:relative;margin:14px 24px 0;border-radius:28px;overflow:hidden;
+    height:560px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.6);
+  }
+  .hero-slide{
+    position:absolute;inset:0;opacity:0;transition:opacity .6s ease;
+  }
+  .hero-slide.active{opacity:1;}
+  .hero-art{
+    position:absolute;inset:0;
+  }
+  .hero-scrim{
+    position:absolute;inset:0;
+    background:
+      linear-gradient(0deg, rgba(12,12,14,1) 0%, rgba(12,12,14,0.75) 28%, rgba(12,12,14,0.15) 55%, transparent 70%),
+      linear-gradient(90deg, rgba(12,12,14,0.5) 0%, transparent 40%);
+  }
+
+  .hero-topbadge{
+    position:absolute;top:24px;left:24px;z-index:5;
+    display:flex;align-items:center;gap:6px;
+    background:rgba(12,12,14,0.45);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+    border:1px solid rgba(255,255,255,0.12);border-radius:22px;
+    padding:9px 16px;font-size:12px;font-weight:600;
+  }
+  .hero-nav{
+    position:absolute;top:24px;right:24px;z-index:5;
+    display:flex;align-items:center;gap:10px;
+  }
+  .hero-nav-btn{
+    width:36px;height:36px;border-radius:50%;
+    background:rgba(12,12,14,0.45);border:1px solid rgba(255,255,255,0.12);
+    backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+    display:flex;align-items:center;justify-content:center;color:var(--text);
+    transition:.18s ease;
+  }
+  .hero-nav-btn:hover{background:rgba(255,255,255,0.16);transform:translateY(-1px);}
+  .hero-counter{
+    font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--muted);
+    background:rgba(12,12,14,0.45);border:1px solid rgba(255,255,255,0.12);
+    backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+    border-radius:22px;padding:9px 16px;
+  }
+  .hero-counter b{color:var(--text);}
+
+  .hero-content{
+    position:absolute;left:32px;right:32px;bottom:28px;z-index:4;
+  }
+  .hero-meta-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+  .meta-pill{
+    display:flex;align-items:center;gap:5px;
+    background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-radius:20px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--muted);
+  }
+  .meta-pill svg{width:13px;height:13px;}
+  .meta-pill.rating{color:#ffc94f;}
+
+  .hero-title{
+    font-size:44px;font-weight:700;letter-spacing:-0.02em;line-height:1.05;
+    margin-bottom:14px;max-width:720px;
+    color:var(--accent);
+  }
+  .hero-tags{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+  .tag{font-size:13px;color:var(--text);font-weight:500;}
+  .tag-sep{color:var(--muted-2);}
+  .tag-studio{
+    background:rgba(255,255,255,0.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.1);
+    padding:4px 12px;border-radius:14px;font-size:12px;color:var(--muted);
+  }
+  .hero-desc{color:var(--muted);font-size:14px;max-width:560px;margin-bottom:22px;line-height:1.5;}
+
+  .hero-actions{display:flex;gap:12px;}
+  .btn{
+    display:flex;align-items:center;gap:8px;
+    padding:13px 22px;border-radius:16px;font-size:14px;font-weight:600;border:none;
+    transition:.18s ease;
+  }
+  .btn svg{width:15px;height:15px;}
+  .btn-ghost{
+    background:rgba(255,255,255,0.08);color:var(--text);border:1px solid rgba(255,255,255,0.14);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  }
+  .btn-ghost:hover{background:rgba(255,255,255,0.16);transform:translateY(-1px);}
+  .btn-solid{background:var(--text);color:#0c0c0e;}
+  .btn-solid:hover{background:#fff;transform:translateY(-1px);box-shadow:0 8px 20px -6px rgba(255,255,255,0.3);}
+
+  /* ---------------- GENRE PILLS ---------------- */
+  .pill-section{
+    display:flex;align-items:center;gap:10px;padding:22px 24px 0;
+  }
+  .pill-scroll{
+    display:flex;gap:10px;overflow-x:auto;scroll-behavior:smooth;
+    scrollbar-width:none;
+  }
+  .pill-scroll::-webkit-scrollbar{display:none;}
+  .pill{
+    flex-shrink:0;background:rgba(255,255,255,0.05);border:1px solid var(--line);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    color:var(--muted);padding:10px 20px;border-radius:24px;font-size:13px;font-weight:600;
+    white-space:nowrap;transition:.18s ease;
+  }
+  .pill:hover{color:var(--text);border-color:rgba(255,255,255,0.2);background:rgba(255,255,255,0.09);}
+  .pill.active{background:var(--text);color:#0c0c0e;border-color:var(--text);}
+  .pill-arrow{
+    flex-shrink:0;width:36px;height:36px;border-radius:50%;
+    background:rgba(255,255,255,0.05);border:1px solid var(--line);color:var(--muted);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    display:flex;align-items:center;justify-content:center;transition:.18s ease;
+  }
+  .pill-arrow:hover{background:rgba(255,255,255,0.1);}
+  .pill-arrow:hover{color:var(--text);}
+  .pill-arrow svg{width:15px;height:15px;}
+
+  /* ---------------- SECTIONS ---------------- */
+  .section{padding:34px 24px 8px;}
+  .section-label{font-size:12px;color:var(--muted-2);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;}
+  .section-title{font-size:22px;font-weight:700;margin-bottom:18px;}
+
+  .card-scroll{
+    display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;
+  }
+  .card-scroll::-webkit-scrollbar{display:none;}
+  .wcard{
+    flex-shrink:0;width:230px;cursor:pointer;
+  }
+  .wcard-thumb{
+    position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;
+    background:var(--surface);
+    transition:transform .22s ease, box-shadow .22s ease;
+  }
+  .wcard:hover .wcard-thumb{transform:translateY(-4px);box-shadow:0 16px 30px -12px rgba(0,0,0,0.55);}
+  .wcard-thumb svg{position:absolute;inset:0;width:100%;height:100%;}
+  .wcard-remove{
+    position:absolute;top:9px;right:9px;width:26px;height:26px;border-radius:50%;
+    background:rgba(12,12,14,0.55);border:1px solid rgba(255,255,255,0.14);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    display:flex;align-items:center;justify-content:center;color:var(--text);
+    opacity:0;transition:.18s ease;
+  }
+  .wcard:hover .wcard-remove{opacity:1;}
+  .wcard-remove svg{width:11px;height:11px;}
+  .wcard-ep{
+    position:absolute;bottom:10px;left:10px;
+    background:rgba(12,12,14,0.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.1);
+    font-size:11px;font-weight:700;
+    padding:4px 10px;border-radius:20px;font-family:'Space Grotesk',sans-serif;
+  }
+  .wcard-time{
+    position:absolute;bottom:10px;right:10px;
+    background:rgba(12,12,14,0.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.1);
+    font-size:11px;font-weight:600;color:var(--muted);
+    padding:4px 10px;border-radius:20px;font-family:'Space Grotesk',sans-serif;
+  }
+  .wcard-progress{
+    position:absolute;bottom:0;left:0;height:3px;background:var(--accent);
+    border-radius:0 3px 3px 0;
+  }
+  .wcard-title{
+    margin-top:12px;font-size:13.5px;font-weight:600;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+
+  ::-webkit-scrollbar{height:0;width:0;}
+
+  @media (max-width:860px){
+    .hero{height:520px;}
+    .hero-title{font-size:32px;}
+    .topbar .brand{font-size:16px;}
+    .search-wrap{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="icon-square" aria-label="Menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+  </button>
+  <div class="brand display">KOI<span class="dot">.</span></div>
+
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" style="color:var(--muted-2)"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" placeholder="Search anime">
+    <span class="kbd">⌘K</span>
+  </div>
+
+  <div class="top-right">
+    <button class="icon-square" aria-label="Shuffle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+    </button>
+    <button class="icon-square" aria-label="Notifications">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    </button>
+    <div class="avatar">A</div>
+  </div>
+</div>
+
+<div class="hero" id="hero">
+  <!-- slides injected by JS -->
+</div>
+
+<div class="pill-section">
+  <button class="pill-arrow" id="pillLeft">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <div class="pill-scroll" id="pillScroll">
+    <button class="pill active">All</button>
+    <button class="pill">Comedy</button>
+    <button class="pill">Drama</button>
+    <button class="pill">Ecchi</button>
+    <button class="pill">Fantasy</button>
+    <button class="pill">Horror</button>
+    <button class="pill">Mahou Shoujo</button>
+    <button class="pill">Mecha</button>
+    <button class="pill">Music</button>
+    <button class="pill">Mystery</button>
+    <button class="pill">Psychological</button>
+    <button class="pill">Romance</button>
+    <button class="pill">Sci-Fi</button>
+    <button class="pill">Slice of Life</button>
+    <button class="pill">Sports</button>
+  </div>
+  <button class="pill-arrow" id="pillRight">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+</div>
+
+<div class="section">
+  <div class="section-label">Pick up where you left off</div>
+  <div class="section-title">Watch History</div>
+  <div class="card-scroll" id="historyRow"></div>
+</div>
+
+<div class="section" style="margin-top:6px;">
+  <div class="section-label">Fresh this week</div>
+  <div class="section-title">New Episodes</div>
+  <div class="card-scroll" id="newRow"></div>
+</div>
+
+<script>
+  /* ---- Data (original, fictional titles + generated art, no real IP) ---- */
+  const heroSlides = [
+    {
+      badge:"EP 3 · NEXT IN 5D 18H", rating:"8.2", format:"TV", cc:"13", runtime:"24 mins",
+      title:"Static Bloom", genres:"Comedy · Drama · Romance", studio:"Halcyon Frame",
+      desc:"Two rival club presidents keep ending up on the same side of every argument — and neither will admit they've stopped minding.",
+      colors:["#ffb703","#fb6f92"]
+    },
+    {
+      badge:"EP 9 · NEXT IN 2D 4H", rating:"9.0", format:"TV", cc:"9", runtime:"23 mins",
+      title:"Undertow Requiem", genres:"Sci-Fi · Thriller · Mystery", studio:"Vantage Ray",
+      desc:"A salvage diver keeps surfacing with memories that aren't hers. The corporation renting her ship insists they aren't either.",
+      colors:["#4361ee","#4cc9f0"]
+    },
+    {
+      badge:"MOVIE · STREAMING NOW", rating:"8.7", format:"Film", cc:"20", runtime:"1h 46m",
+      title:"The Tunnel to Everywhere", genres:"Drama · Fantasy", studio:"Paper Sail Films",
+      desc:"A single summer, one impossible shortcut, and the year it takes two strangers to decide what to do with it.",
+      colors:["#ff758f","#ff9770"]
+    }
+  ];
+
+  const historyItems = [
+    {title:"Static Bloom", ep:"EP 09", time:"23:40 / 24:00", progress:98, colors:["#ffb703","#fb6f92"]},
+    {title:"Undertow Requiem", ep:"EP 01", time:"03:12 / 23:00", progress:14, colors:["#4361ee","#4cc9f0"]},
+    {title:"Iron Magnolia", ep:"EP 01", time:"01:26 / 25:03", progress:6, colors:["#6a4c93","#c8a2ff"]},
+    {title:"The Tunnel to Everywhere", ep:"EP 01", time:"1:00 / 1:22", progress:73, colors:["#ff758f","#ff9770"]},
+    {title:"Grayscale Requiem", ep:"EP 05", time:"09:40 / 22:00", progress:44, colors:["#2b2d42","#8d99ae"]},
+  ];
+
+  const newItems = [
+    {title:"Chronofang", ep:"EP 12", time:"NEW", progress:0, colors:["#f72585","#7209b7"]},
+    {title:"Silent Orbit", ep:"EP 14", time:"NEW", progress:0, colors:["#00b4d8","#0077b6"]},
+    {title:"Paper Lanterns", ep:"EP 05", time:"NEW", progress:0, colors:["#f4a261","#e76f51"]},
+    {title:"Nocturne Garden", ep:"EP 03", time:"NEW", progress:0, colors:["#80ed99","#38b000"]},
+    {title:"Hollow Meridian", ep:"EP 07", time:"NEW", progress:0, colors:["#ffd60a","#ff8500"]},
+  ];
+
+  function artSvg(colors, seed){
+    const shapes = [
+      `<circle cx="60" cy="45" r="26"/><path d="M20 100 Q60 60 100 100 Z"/>`,
+      `<path d="M60 15 L100 55 L60 95 L20 55 Z"/>`,
+      `<rect x="25" y="25" width="70" height="70" rx="14"/>`,
+      `<path d="M20 90 L45 20 L75 60 L100 30 L100 90 Z"/>`,
+      `<circle cx="40" cy="60" r="20"/><circle cx="75" cy="45" r="14"/>`
+    ];
+    return `
+      <svg viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g${seed}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${colors[0]}"/>
+            <stop offset="100%" stop-color="${colors[1]}"/>
+          </linearGradient>
+        </defs>
+        <rect width="120" height="120" fill="url(#g${seed})"/>
+        <g fill="rgba(255,255,255,0.18)">${shapes[seed % shapes.length]}</g>
+      </svg>`;
+  }
+
+  /* ---- Hero build + carousel ---- */
+  const hero = document.getElementById('hero');
+  heroSlides.forEach((s, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'hero-slide' + (i === 0 ? ' active' : '');
+    slide.innerHTML = `
+      <div class="hero-art">${artSvg(s.colors, i)}</div>
+      <div class="hero-scrim"></div>
+      <div class="hero-topbadge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>
+        ${s.badge}
+      </div>
+      <div class="hero-content">
+        <div class="hero-meta-row">
+          <span class="meta-pill">${s.format}</span>
+          <span class="meta-pill">CC ${s.cc}</span>
+          <span class="meta-pill rating">★ ${s.rating}</span>
+          <span class="meta-pill">${s.runtime}</span>
+        </div>
+        <div class="hero-title display">${s.title}</div>
+        <div class="hero-tags">
+          <span class="tag">${s.genres}</span>
+          <span class="tag-sep">·</span>
+          <span class="tag-studio">${s.studio}</span>
+        </div>
+        <div class="hero-desc">${s.desc}</div>
+        <div class="hero-actions">
+          <button class="btn btn-ghost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            Details
+          </button>
+          <button class="btn btn-solid">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            Watch Now
+          </button>
+        </div>
+      </div>
+    `;
+    hero.appendChild(slide);
+  });
+
+  const navWrap = document.createElement('div');
+  navWrap.className = 'hero-nav';
+  navWrap.innerHTML = `
+    <button class="hero-nav-btn" id="heroPrev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <span class="hero-counter"><b id="heroIdx">1</b> / ${heroSlides.length}</span>
+    <button class="hero-nav-btn" id="heroNext"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></button>
+  `;
+  hero.appendChild(navWrap);
+
+  let current = 0;
+  const slides = document.querySelectorAll('.hero-slide');
+  function goTo(i){
+    slides[current].classList.remove('active');
+    current = (i + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    document.getElementById('heroIdx').textContent = current + 1;
+  }
+  document.getElementById('heroPrev').onclick = () => goTo(current - 1);
+  document.getElementById('heroNext').onclick = () => goTo(current + 1);
+  setInterval(() => goTo(current + 1), 7000);
+
+  /* ---- Genre pill row ---- */
+  document.querySelectorAll('.pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+    });
+  });
+  const pillScroll = document.getElementById('pillScroll');
+  document.getElementById('pillLeft').onclick = () => pillScroll.scrollBy({left:-200, behavior:'smooth'});
+  document.getElementById('pillRight').onclick = () => pillScroll.scrollBy({left:200, behavior:'smooth'});
+
+  /* ---- Card rows ---- */
+  function buildRow(containerId, items){
+    const row = document.getElementById(containerId);
+    items.forEach((it, i) => {
+      const card = document.createElement('div');
+      card.className = 'wcard';
+      card.innerHTML = `
+        <div class="wcard-thumb">
+          ${artSvg(it.colors, i + 2)}
+          <button class="wcard-remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+          <span class="wcard-ep">${it.ep}</span>
+          <span class="wcard-time">${it.time}</span>
+          ${it.progress > 0 ? `<div class="wcard-progress" style="width:${it.progress}%"></div>` : ''}
+        </div>
+        <div class="wcard-title">${it.title}</div>
+      `;
+      row.appendChild(card);
+    });
+  }
+  buildRow('historyRow', historyItems);
+  buildRow('newRow', newItems);
+</script>
+
+</body>
+</html>
